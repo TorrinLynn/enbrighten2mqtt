@@ -65,3 +65,31 @@ def test_discovery_interval(monkeypatch, tmp_path):
     assert Config.load(str(cfg_file)).discovery_interval == 120
     monkeypatch.setenv("DISCOVERY_INTERVAL", "0")
     assert Config.load(str(cfg_file)).discovery_interval == 0
+
+
+def test_parse_device_ips():
+    from enbrighten2mqtt.config import parse_device_ips
+    assert parse_device_ips(None) == {}
+    assert parse_device_ips(" eb1df39c=192.168.30.158 , ebffffffff=10.0.0.2") == {
+        "eb1df39c": "192.168.30.158", "ebffffffff": "10.0.0.2"}
+    import pytest
+    for bad in ("192.168.30.158", "eb1=10.0.0.1", "eb1df39c="):
+        with pytest.raises(ValueError):
+            parse_device_ips(bad)
+
+
+def test_pin_device_ips_by_prefix():
+    from enbrighten2mqtt.config import DeviceConfig, pin_device_ips
+    devs = [DeviceConfig("eb1df39c00bb5fbbc77cgb", "", "k"),
+            DeviceConfig("eb99999999999999999999", "", "k")]
+    assert pin_device_ips(devs, {"eb1df39c": "192.168.30.158",
+                                 "ebdeadbeef": "10.0.0.9"}) == ["ebdeadbeef"]
+    assert [d.ip for d in devs] == ["192.168.30.158", ""]
+
+
+def test_pin_device_ips_ambiguous_prefix():
+    import pytest
+    from enbrighten2mqtt.config import DeviceConfig, pin_device_ips
+    devs = [DeviceConfig("eb1df39c00", "", "k"), DeviceConfig("eb1df39c11", "", "k")]
+    with pytest.raises(ValueError):
+        pin_device_ips(devs, {"eb1df39c": "10.0.0.1"})

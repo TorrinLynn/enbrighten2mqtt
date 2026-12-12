@@ -65,6 +65,10 @@ def apply_addon_options() -> bool:
     _setenv("ENBRIGHTEN_PASSWORD", opts.get("enbrighten_password"))
     _setenv("DEVICES_REFRESH", opts.get("device_refresh"))
     _setenv("DISCOVERY_INTERVAL", opts.get("discovery_interval"))
+    ips = opts.get("device_ips") or []
+    if isinstance(ips, str):
+        ips = [ips]
+    _setenv("DEVICE_IPS", ",".join(i.strip() for i in ips if i and i.strip()))
     lvl = opts.get("log_level")
     _setenv("LOG_LEVEL", lvl.upper() if isinstance(lvl, str) else None)
 

@@ -96,6 +96,46 @@ def devices_from_json(path: str) -> list[DeviceConfig]:
     ]
 
 
+def parse_device_ips(spec: str | None) -> dict[str, str]:
+    """Parse DEVICE_IPS: comma-separated `dev_id=ip` pairs.
+
+    The dev_id may be shortened to a unique prefix of at least 8 characters,
+    as the bridge prints it in its logs (e.g. `eb1df39c=192.168.30.158`).
+    """
+    out: dict[str, str] = {}
+    for part in (spec or "").replace(";", ",").split(","):
+        part = part.strip()
+        if not part:
+            continue
+        dev, sep, ip = part.partition("=")
+        dev, ip = dev.strip(), ip.strip()
+        if not sep or not dev or not ip:
+            raise ValueError(f"bad DEVICE_IPS entry {part!r}; expected dev_id=ip")
+        if len(dev) < 8:
+            raise ValueError(f"DEVICE_IPS id {dev!r} is too short; use 8+ characters")
+        out[dev] = ip
+    return out
+
+
+def pin_device_ips(devices: list[DeviceConfig], pins: dict[str, str]) -> list[str]:
+    """Set `ip` on devices whose dev_id starts with a pinned id.
+
+    Pinned devices skip LAN discovery and connect straight to that address,
+    which is what lights on another subnet, or ones that sleep through
+    broadcasts, need. Returns the pinned ids that matched no device.
+    """
+    unmatched = []
+    for prefix, ip in pins.items():
+        hits = [d for d in devices if d.dev_id.startswith(prefix)]
+        if len(hits) > 1:
+            raise ValueError(f"DEVICE_IPS id {prefix!r} matches several devices")
+        if hits:
+            hits[0].ip = ip
+        else:
+            unmatched.append(prefix)
+    return unmatched
+
+
 def _ver(v):
     try:
         return float(v) if v else None

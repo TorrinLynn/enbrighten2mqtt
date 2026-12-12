@@ -27,6 +27,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import os
 import queue
 import signal
 import threading
@@ -36,7 +37,8 @@ from pathlib import Path
 
 import paho.mqtt.client as mqtt
 
-from ..config import Config, DeviceConfig, devices_from_json
+from ..config import (Config, DeviceConfig, devices_from_json, parse_device_ips,
+                      pin_device_ips)
 from ..codec import eternity as codec
 from ..codec.eternity import Color
 from ..controller import Controller
@@ -881,6 +883,12 @@ def run(config_path: str = "config.yaml") -> None:
     explicit = bool(cfg.devices)
     if not explicit:
         cfg.devices = bootstrap_devices(cfg)
+    pins = parse_device_ips(os.environ.get("DEVICE_IPS"))
+    for dev_id in pin_device_ips(cfg.devices, pins):
+        log.warning("DEVICE_IPS: no device matches %s", dev_id)
+    for d in cfg.devices:
+        if any(d.dev_id.startswith(p) for p in pins):
+            log.info("device %s pinned to %s", d.dev_id[:8], d.ip)
     if not cfg.devices:
         raise SystemExit(
             "no devices to serve. Set enbrighten.email/password (+ an OEM creds "

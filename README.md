@@ -265,6 +265,7 @@ take priority. The Home Assistant app has the same settings as options.
 | `OEM_CREDS` | `enbrighten.oem_creds` | – | Path to the [app constants](#app-constants) |
 | `DEVICES_FILE` | `enbrighten.devices_file` | – | Path to the key cache |
 | `DISCOVERY_INTERVAL` | `discovery_interval` | `discovery_interval` | Seconds between LAN rescans (default `300`). `0` turns them off |
+| `DEVICE_IPS` | – | `device_ips` | Pin lights to fixed IPs as `dev_id=ip`, comma-separated (app: one per line). An 8+ character ID prefix from the logs is enough. Pinned lights skip discovery, for lights on another subnet or ones that sleep through broadcasts |
 | `LOG_LEVEL` | `log_level` | `log_level` | `INFO`, `DEBUG` and so on |
 
 To skip the cloud entirely, see [Without the cloud](#without-the-cloud).
