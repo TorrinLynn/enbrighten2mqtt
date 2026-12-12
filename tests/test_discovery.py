@@ -61,3 +61,12 @@ def test_full_scan_always_scans(monkeypatch):
     D.discover()
     D.discover()
     assert scans == [None, None]
+
+
+def test_scanner_can_enumerate_interfaces():
+    # v3.5 lights don't broadcast; tinytuya must probe them. Without psutil or
+    # netifaces it can't list interfaces, falls back to one 255.255.255.255
+    # broadcast on the default route, and never reaches lights on a second
+    # interface such as a VLAN.
+    import tinytuya.scanner as scanner
+    assert scanner.PSULIBS or scanner.NETIFLIBS

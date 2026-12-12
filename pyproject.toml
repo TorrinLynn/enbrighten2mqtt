@@ -10,6 +10,9 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "tinytuya>=1.13",
+    # Lets tinytuya send its v3.5 discovery probe from every interface (VLANs,
+    # multi-homed hosts), not just the one holding the default route.
+    "psutil>=5.9",
     "paho-mqtt>=1.6",
     "pyyaml>=6.0",
     "cryptography>=40",
